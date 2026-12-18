@@ -209,7 +209,7 @@ def save_results_csv(results: list[dict], scale: str, scenario: str, db_type: st
 
     with output_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=[
-            "query", "median_ms", "min_ms", "max_ms", "index_creation_time_ms"
+            "query", "median_ms", "min_ms", "max_ms", "all_times_ms", "index_creation_time_ms"
         ])
         writer.writeheader()
         writer.writerows(results)
