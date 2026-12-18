@@ -11,6 +11,11 @@
 
 data/small/
 data/large/
+artifacts/csv/*
+artifacts/plots/*
+artifacts/plans/*
+verify*
+parceltrack*
 
 __pycache__/
 *.py[cod]
@@ -20,8 +25,3 @@ venv/
 env/
 .pytest_cache/
 .mypy_cache/
-
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/

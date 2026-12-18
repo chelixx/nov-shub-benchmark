@@ -10,6 +10,7 @@ import os
 import sqlite3
 import time
 from pathlib import Path
+from config import get_pg_dsn
 
 try:
     import psycopg
