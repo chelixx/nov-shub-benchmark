@@ -89,25 +89,22 @@ python src/generate_data.py --scale large --seed 42 --out-dir data/large
 ```
 
 Зафиксированные параметры генерации (заполнить после запуска):
-- **Малый набор:** `seed = 42`, строк в таблицах: `customers = 500`, `warehouses = 20`, `parcels = 2 000`, `tracking_events = 10 000`, доля `delivered = ...%`, `parcel_id` (15–50 событий) = `...`
-- **Большой набор:** `seed = 42`, строк в таблицах: `customers = 5 000`, `warehouses = 20`, `parcels = 20 000`, `tracking_events = 100 000`, доля `delivered = ...%`, `parcel_id` (15–50 событий) = `...`
+- **Малый набор:** `seed = 42`, строк в таблицах: `customers = 500`, `warehouses = 20`, `parcels = 2 000`, `tracking_events = 10 000`
+- **Большой набор:** `seed = 42`, строк в таблицах: `customers = 5 000`, `warehouses = 20`, `parcels = 20 000`, `tracking_events = 100 000`
 
-### Шаг 2. Загрузка в PostgreSQL и SQLite
+### Шаг 2. Загрузка в PostgreSQL и SQLite + Шаг 3. Сценарий A (без дополнительных индексов)
 ```bash
 # создание базы данных
 psql -h 127.0.0.1 -p 5432 -U postgres -c "CREATE DATABASE parceltrack;"
 # small
 python src/load_data.py --data-dir data/small --engine sqlite --sqlite-db parceltrack_small_a_noindex.db
 python src/load_data.py --data-dir data/small --engine postgres
+
+python src/benchmark.py --scenario A --warmup 2 --runs 7 --scale small
 # large
 python src/load_data.py --data-dir data/large --engine sqlite --sqlite-db parceltrack_large_a_noindex.db
 python src/load_data.py --data-dir data/large --engine postgres
-```
 
-### Шаг 3. Сценарий A (без дополнительных индексов)
-После загрузки выполните `ANALYZE`, снимите планы выполнения на большом наборе и запустите замеры - 2 прогревочных + 7 измеряемых:
-```bash
-python src/benchmark.py --scenario A --warmup 2 --runs 7 --scale small
 python src/benchmark.py --scenario A --warmup 2 --runs 7 --scale large
 ```
 
@@ -116,9 +113,12 @@ python src/benchmark.py --scenario A --warmup 2 --runs 7 --scale large
 
 ```bash
 python src/load_data.py --data-dir data/small --engine both --sqlite-db parceltrack_small_b_idx.db --sqlite-schema sql/schema_sqlite.sql --pg-schema sql/schema_postgres.sql --indexes sql/indexes.sql
+
 python src/benchmark.py --scenario B --apply-indexes --warmup 2 --runs 7 --scale small
 
+
 python src/load_data.py --data-dir data/large --engine both --sqlite-db parceltrack_large_b_idx.db --sqlite-schema sql/schema_sqlite.sql --pg-schema sql/schema_postgres.sql --indexes sql/indexes.sql
+
 python src/benchmark.py --scenario B --apply-indexes --warmup 2 --runs 7 --scale large
 ```
 
@@ -130,13 +130,13 @@ python src/verify_results.py --scale {small, large} --scenario {A, B}
 версию таблиц (small или large). То есть пройти все проверки за раз не получится.
 ---
 
-## 6. Параметры запросов Q1–Q6
+## 6. Параметры запросов Q1–Q6, графики со сравнением времени
 
-Зафиксируйте одинаковые параметры для обоих движков и обоих состояний индексов:
+```bash
+python src/plan_generator.py [-h] --scale {small,large} --scenario {A,B} [--database {postgres,sqlite,both}] [--queries QUERIES [QUERIES ...]]
 
-- **Q1 / Q3 (`parcel_id`):** `[указать id посылки с 15–50 событиями]`
-- **Q5 (`event_type`, `[start, end)`):** `[тип события, начало, конец в UTC]`
-- **Q6:** `[без доп. параметров / фиксированные настройки периода при необходимости]`
+python src/plots.py
+```
 
 ---
 
