@@ -44,9 +44,9 @@ def load_all_data() -> dict:
 
                 if filepath.exists():
                     data[scale][scenario][db] = load_benchmark_csv(filepath)
-                    print(f"  ✓ Загружен {filename} ({len(data[scale][scenario][db])} запросов)")
+                    print(f"Загружен {filename} ({len(data[scale][scenario][db])} запросов)")
                 else:
-                    print(f"  ✗ Не найден {filename} — пропуск")
+                    print(f"Не найден {filename} — пропуск")
                     data[scale][scenario][db] = []
 
     return data
