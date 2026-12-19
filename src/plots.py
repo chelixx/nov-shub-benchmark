@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import csv
 import os
 import re
@@ -128,35 +126,37 @@ def plot_db_comparison(data: dict) -> None:
 
 #влияние индексов на PostgreSQL
 
-def plot_index_impact_pg(data: dict) -> None:
-
+def plot_index_impact_pg(data: dict, scale: str = "large") -> None:
     queries = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"]
-    before_times = [] #сценарий A
-    after_times = [] #сценарий B
-
+    before_times = [] # сценарий A
+    after_times = [] # сценарий B
+    
     for q in queries:
-        for row in data["large"]["A"]["PG"]:
+        for row in data[scale]["A"]["PG"]:
             if row["query"] == q:
                 before_times.append(row["median_ms"])
-        for row in data["large"]["B"]["PG"]:
+        for row in data[scale]["B"]["PG"]:
             if row["query"] == q:
                 after_times.append(row["median_ms"])
-
+    
     x = np.arange(len(queries))
     width = 0.35
-
+    
     fig, ax = plt.subplots(figsize=(10, 6))
     bars1 = ax.bar(x - width / 2, before_times, width, label="Без индексов (A)", color="#FF9900")
     bars2 = ax.bar(x + width / 2, after_times, width, label="С индексами (B)", color="#109618")
-
+    
     ax.set_xlabel("Запрос", fontsize=12)
     ax.set_ylabel("Время выполнения, мс (медиана)", fontsize=12)
-    ax.set_title("Влияние индексов на PostgreSQL\n(большой набор, 100K событий)", fontsize=14)
+    
+    scale_label = "малый набор, 10K событий" if scale == "small" else "большой набор, 100K событий"
+    ax.set_title(f"Влияние индексов на PostgreSQL\n({scale_label})", fontsize=14)
+    
     ax.set_xticks(x)
     ax.set_xticklabels(queries, fontsize=11)
     ax.legend(fontsize=11)
     ax.grid(axis="y", alpha=0.3)
-
+    
     for bar in bars1:
         height = bar.get_height()
         if height > 0:
@@ -181,9 +181,9 @@ def plot_index_impact_pg(data: dict) -> None:
                 va="bottom",
                 fontsize=9,
             )
-
+    
     plt.tight_layout()
-    output_path = PLOTS_DIR / "index_impact_pg_large.png"
+    output_path = PLOTS_DIR / f"index_impact_pg_{scale}.png"
     plt.savefig(output_path, dpi=150)
     plt.close()
     print(f"Сохранён: {output_path}")
@@ -191,35 +191,37 @@ def plot_index_impact_pg(data: dict) -> None:
 
 #влияние индексов на SQLite
 
-def plot_index_impact_sqlite(data: dict) -> None:
-
+def plot_index_impact_sqlite(data: dict, scale: str = "large") -> None:
     queries = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"]
     before_times = []
     after_times = []
-
+    
     for q in queries:
-        for row in data["large"]["A"]["SQLite"]:
+        for row in data[scale]["A"]["SQLite"]:
             if row["query"] == q:
                 before_times.append(row["median_ms"])
-        for row in data["large"]["B"]["SQLite"]:
+        for row in data[scale]["B"]["SQLite"]:
             if row["query"] == q:
                 after_times.append(row["median_ms"])
-
+    
     x = np.arange(len(queries))
     width = 0.35
-
+    
     fig, ax = plt.subplots(figsize=(10, 6))
     bars1 = ax.bar(x - width / 2, before_times, width, label="Без индексов (A)", color="#FF9900")
     bars2 = ax.bar(x + width / 2, after_times, width, label="С индексами (B)", color="#109618")
-
+    
     ax.set_xlabel("Запрос", fontsize=12)
     ax.set_ylabel("Время выполнения, мс (медиана)", fontsize=12)
-    ax.set_title("Влияние индексов на SQLite\n(большой набор, 100K событий)", fontsize=14)
+    
+    scale_label = "малый набор, 10K событий" if scale == "small" else "большой набор, 100K событий"
+    ax.set_title(f"Влияние индексов на SQLite\n({scale_label})", fontsize=14)
+    
     ax.set_xticks(x)
     ax.set_xticklabels(queries, fontsize=11)
     ax.legend(fontsize=11)
     ax.grid(axis="y", alpha=0.3)
-
+    
     for bar in bars1:
         height = bar.get_height()
         if height > 0:
@@ -244,9 +246,9 @@ def plot_index_impact_sqlite(data: dict) -> None:
                 va="bottom",
                 fontsize=9,
             )
-
+    
     plt.tight_layout()
-    output_path = PLOTS_DIR / "index_impact_sqlite_large.png"
+    output_path = PLOTS_DIR / f"index_impact_sqlite_{scale}.png"
     plt.savefig(output_path, dpi=150)
     plt.close()
     print(f"Сохранён: {output_path}")
@@ -256,15 +258,18 @@ def main() -> None:
     print("=" * 60)
     print("Построение графиков для лабораторной работы №2")
     print("=" * 60)
-
+    
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)
-
+    
     data = load_all_data()
-
+    
     plot_db_comparison(data)
-    plot_index_impact_pg(data)
-    plot_index_impact_sqlite(data)
-
+    
+    plot_index_impact_pg(data, "small")
+    plot_index_impact_pg(data, "large")
+    plot_index_impact_sqlite(data, "small")
+    plot_index_impact_sqlite(data, "large")
+    
     print("\n" + "=" * 60)
     print("Все графики построены!")
     print(f"Папка с результатами: {PLOTS_DIR}")
