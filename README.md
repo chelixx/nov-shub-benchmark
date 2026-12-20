@@ -96,15 +96,21 @@ python src/generate_data.py --scale large --seed 42 --out-dir data/large
 ```bash
 # создание базы данных
 psql -h 127.0.0.1 -p 5432 -U postgres -c "CREATE DATABASE parceltrack;"
+
 # small
-python src/load_data.py --data-dir data/small --engine sqlite --sqlite-db parceltrack_small_a_noindex.db
-python src/load_data.py --data-dir data/small --engine postgres
 
+python src/load_data.py --data-dir data/small --engine sqlite --sqlite-db parceltrack_small_a_noindex.db\
+&&\
+python src/load_data.py --data-dir data/small --engine postgres\
+&&\
 python src/benchmark.py --scenario A --warmup 2 --runs 7 --scale small
-# large
-python src/load_data.py --data-dir data/large --engine sqlite --sqlite-db parceltrack_large_a_noindex.db
-python src/load_data.py --data-dir data/large --engine postgres
 
+# large
+
+python src/load_data.py --data-dir data/large --engine sqlite --sqlite-db parceltrack_large_a_noindex.db\
+&&\
+python src/load_data.py --data-dir data/large --engine postgres \
+&&\
 python src/benchmark.py --scenario A --warmup 2 --runs 7 --scale large
 ```
 
@@ -112,13 +118,17 @@ python src/benchmark.py --scenario A --warmup 2 --runs 7 --scale large
 Примените команды из `sql/indexes.sql` (время создания индексов фиксируется отдельно от `SELECT`), обновите статистику через `ANALYZE` и повторите замеры и снятие планов:
 
 ```bash
-python src/load_data.py --data-dir data/small --engine both --sqlite-db parceltrack_small_b_idx.db --sqlite-schema sql/schema_sqlite.sql --pg-schema sql/schema_postgres.sql --indexes sql/indexes.sql
 
+# small
+
+python src/load_data.py --data-dir data/small --engine both --sqlite-db parceltrack_small_b_idx.db --sqlite-schema sql/schema_sqlite.sql --pg-schema sql/schema_postgres.sql --indexes sql/indexes.sql\
+&&\
 python src/benchmark.py --scenario B --apply-indexes --warmup 2 --runs 7 --scale small
 
+# large
 
-python src/load_data.py --data-dir data/large --engine both --sqlite-db parceltrack_large_b_idx.db --sqlite-schema sql/schema_sqlite.sql --pg-schema sql/schema_postgres.sql --indexes sql/indexes.sql
-
+python src/load_data.py --data-dir data/large --engine both --sqlite-db parceltrack_large_b_idx.db --sqlite-schema sql/schema_sqlite.sql --pg-schema sql/schema_postgres.sql --indexes sql/indexes.sql\
+&&\
 python src/benchmark.py --scenario B --apply-indexes --warmup 2 --runs 7 --scale large
 ```
 
